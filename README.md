@@ -43,6 +43,17 @@ jolt -M:test
 
 This runs jolt-gherkin against `spec/gherkin.feature`.
 
+## Verification
+
+writ checks the pure functions (`table-row`, `examples->rows`, `subst`) against
+laws over generated inputs:
+
+```sh
+jolt -M:check
+```
+
+The spec lives in `test/jolt/gherkin_spec.clj`.
+
 ## License
 
 EPL-2.0.

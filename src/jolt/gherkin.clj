@@ -15,7 +15,8 @@
 (ns jolt.gherkin
   (:refer-clojure :exclude [run!])
   (:require [clojure.string :as str]
-            [clojure.java.io :as io]))
+            [clojure.java.io :as io]
+            [jolt.gherkin.pure :as pure]))
 
 ;; ---- the step-def conventions ----
 (defn pending!
@@ -30,19 +31,11 @@
   true)
 
 ;; ---- table rows (Examples) ----
-(defn- table-row [l]
-  (->> (str/split l #"\|")
-       (map str/trim)
-       (remove str/blank?)
-       vec))
-
-(defn- examples->rows [rows]
-  ;; rows = [[header cells] [data cells] ...] -> [{:col val} ...]
-  (let [header (first rows)]
-    (map (fn [cells] (zipmap (map keyword header) cells)) (rest rows))))
-
-(defn- subst [text bindings]
-  (reduce (fn [t [k v]] (str/replace t (str "<" (name k) ">") v)) text bindings))
+;; table + param handling live in jolt.gherkin.pure so writ (which checks pure
+;; code only) can verify them; these re-export them under the same names.
+(def table-row pure/table-row)
+(def examples->rows pure/examples->rows)
+(def subst pure/subst)
 
 ;; ---- parser ----
 (defn- step? [l] (re-matches #"\s+(Given|When|Then|And) .+" l))
