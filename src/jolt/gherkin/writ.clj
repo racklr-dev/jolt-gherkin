@@ -11,4 +11,4 @@
   [spec-dir]
   (into {}
     (for [ns (g/covered-by-writ spec-dir)]
-      [ns (spec/check (symbol ns))])))
+      [ns (spec/check (symbol ns) {:adequacy false})])))

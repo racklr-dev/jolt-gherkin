@@ -29,7 +29,9 @@
   (let [r (check! (or dir "spec"))
         writ-ok? (every? (fn [[_ rep]] (:ok rep)) (:writ r))
         test-ok? (every? (fn [[_ s]] (zero? (+ (or (:fail s) 0) (or (:error s) 0)))) (:test r))]
-    (doseq [[ns rep] (:writ r)] (println (str "writ " ns ": " (if (:ok rep) "OK" "FAIL"))))
+    (doseq [[ns rep] (:writ r)]
+      (println (str "writ " ns ": " (if (:ok rep) "OK" "FAIL")))
+      (when-not (:ok rep) (println (:message rep))))
     (doseq [[v s] (:test r)] (println (str "test " v ": " (:pass s) " pass, " (+ (or (:fail s) 0) (or (:error s) 0)) " fail")))
     (println (str "check: " (if (and writ-ok? test-ok?) "OK" "FAIL")))
     (when-not (and writ-ok? test-ok?) (System/exit 1)))
