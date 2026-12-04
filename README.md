@@ -33,7 +33,7 @@ groups, as strings.
 - Feature and Scenario, with a shared Background
 - Scenario Outline with Examples and `<param>` substitution
 - Given / When / Then / And
-- `@tags`, for `@covered-by <ns/fn>` traceability and `@stub` markers
+- `@tags`, for `@covered-by <ns/fn>`, `@covered-by-writ <spec-ns>` and `@stub` markers
 
 ## Self-test
 
@@ -52,7 +52,9 @@ laws over generated inputs:
 jolt -M:check
 ```
 
-The spec lives in `test/jolt/gherkin_spec.clj`.
+The spec lives in `test/jolt/gherkin_spec.clj`. A scenario can name that spec
+with `@covered-by-writ`, and `(jolt.gherkin.writ/check! "spec")` runs writ over
+every spec a scenario names.
 
 ## License
 
