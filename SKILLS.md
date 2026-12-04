@@ -29,13 +29,12 @@ Scenario Outline: example substitution
     | 2 |
 ```
 
-- `@covered-by` names the function that implements the scenario.
-- `@covered-by-test` names the test var that proves the specific example.
-- `@covered-by-writ` names the writ spec namespace whose laws verify the pure
-  functions behind it.
+- `@covered-by <ns/fn>` — where the behavior is implemented.
+- `@covered-by-test <ns/fn>` — the example that proves this specific case.
+- `@covered-by-writ <ns>` — the law that holds for every input.
 
-Each tag is optional and additive. A scenario with no `@covered-by-test` and no
-`@covered-by-writ` is one nobody verifies, which is itself worth reporting.
+All three is triangulated coverage: the code, the example, and the law, from one
+place. Each tag is optional; a scenario with no test and no law is unverified.
 
 Step definitions map each step to a function:
 

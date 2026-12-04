@@ -35,6 +35,9 @@ groups, as strings.
 - Given / When / Then / And
 - `@tags`, for `@covered-by <ns/fn>`, `@covered-by-test <ns/fn>`, `@covered-by-writ <spec-ns>` and `@stub` markers
 
+All three together (`@covered-by`, `@covered-by-test`, `@covered-by-writ`) is
+triangulated coverage.
+
 ## Self-test
 
 ```sh
