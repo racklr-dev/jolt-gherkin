@@ -11,6 +11,7 @@ Feature: jolt.gherkin runs its own spec
     Then a step throwing pending is reported stubbed
 
   @covered-by jolt.gherkin/subst
+  @covered-by-writ jolt.gherkin-spec
   Scenario Outline: example substitution
     Given I weave <n> warps
     Then the substituted value is <n>

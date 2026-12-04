@@ -130,3 +130,16 @@
       (println (str "TOTAL: " (:pass counts 0) " covered, " (:pending counts 0) " stubbed, "
                     (:fail counts 0) " fail, " (:undefined counts 0) " undefined"))
       counts)))
+
+(defn covered-by-writ
+  "The distinct writ spec namespaces named by @covered-by-writ tags in the
+  .feature files under spec-dir. Pure; a tag is just a string, so this carries
+  no writ dependency."
+  [spec-dir]
+  (->> (file-seq (io/file spec-dir))
+       (filter #(str/ends-with? (.getName ^java.io.File %) ".feature"))
+       (mapcat (fn [f] (let [p (parse-feature (.getPath ^java.io.File f))]
+                         (concat (:tags p) (mapcat :tags (:scenarios p))))))
+       (filter #(str/starts-with? % "covered-by-writ "))
+       (map #(subs % (count "covered-by-writ ")))
+       distinct))
