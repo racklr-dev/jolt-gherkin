@@ -17,6 +17,7 @@ A .feature file holds scenarios. Tags give traceability:
 
 ```gherkin
 @covered-by my.app/summary-str
+@covered-by-test my.app-test/summary-reads-warp-counts
 @covered-by-writ my.app-spec
 Scenario: the summary reads the warp counts
   Given 42 warps are running
@@ -44,7 +45,7 @@ Step definitions map each step to a function:
 
 ## Pure functions get writ, behavior gets Gherkin
 
-Keep the pure functions (string and table handling, counts, ordering) in a
+Keep the pure functions (string and table handling and ordering) in a
 namespace writ can check, and state laws over generated inputs:
 
 ```clojure
