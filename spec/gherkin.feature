@@ -10,7 +10,8 @@ Feature: jolt.gherkin runs its own spec
   Scenario: a pending step is a stub
     Then a step throwing pending is reported stubbed
 
-  @covered-by jolt.gherkin/subst
+  @covered-by jolt.gherkin.pure/subst
+  @covered-by-test jolt.gherkin-test/subst-replaces
   @covered-by-writ jolt.gherkin-spec
   Scenario Outline: example substitution
     Given I weave <n> warps

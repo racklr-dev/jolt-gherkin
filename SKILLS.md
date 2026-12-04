@@ -16,13 +16,17 @@ jolt-lang/jolt-gherkin {:git/url "https://github.com/racklr-dev/jolt-gherkin"
 A .feature file holds scenarios. Tags give traceability:
 
 ```gherkin
-@covered-by my.app/summary-str
-@covered-by-test my.app-test/summary-reads-warp-counts
-@covered-by-writ my.app-spec
-Scenario: the summary reads the warp counts
-  Given 42 warps are running
-  When the summary is computed
-  Then it reads 42 running
+@covered-by jolt.gherkin.pure/subst
+@covered-by-test jolt.gherkin-test/subst-replaces
+@covered-by-writ jolt.gherkin-spec
+Scenario Outline: example substitution
+  Given I weave <n> warps
+  Then the substituted value is <n>
+
+  Examples:
+    | n |
+    | 1 |
+    | 2 |
 ```
 
 - `@covered-by` names the function that implements the scenario.
