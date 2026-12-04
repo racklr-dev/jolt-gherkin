@@ -25,8 +25,12 @@ Scenario: the summary reads the warp counts
 ```
 
 - `@covered-by` names the function that implements the scenario.
+- `@covered-by-test` names the test var that proves the specific example.
 - `@covered-by-writ` names the writ spec namespace whose laws verify the pure
   functions behind it.
+
+Each tag is optional and additive. A scenario with no `@covered-by-test` and no
+`@covered-by-writ` is one nobody verifies, which is itself worth reporting.
 
 Step definitions map each step to a function:
 

@@ -131,15 +131,25 @@
                     (:fail counts 0) " fail, " (:undefined counts 0) " undefined"))
       counts)))
 
-(defn covered-by-writ
-  "The distinct writ spec namespaces named by @covered-by-writ tags in the
-  .feature files under spec-dir. Pure; a tag is just a string, so this carries
-  no writ dependency."
-  [spec-dir]
+(defn- tag-values
+  "The distinct values of `tag` tags (strings like \"covered-by-writ X\") across
+  the .feature files under spec-dir. Pure: a tag is a string, so this carries no
+  writ or clojure.test dependency."
+  [spec-dir tag]
   (->> (file-seq (io/file spec-dir))
        (filter #(str/ends-with? (.getName ^java.io.File %) ".feature"))
        (mapcat (fn [f] (let [p (parse-feature (.getPath ^java.io.File f))]
                          (concat (:tags p) (mapcat :tags (:scenarios p))))))
-       (filter #(str/starts-with? % "covered-by-writ "))
-       (map #(subs % (count "covered-by-writ ")))
+       (filter #(str/starts-with? % (str tag " ")))
+       (map #(subs % (count (str tag " "))))
        distinct))
+
+(defn covered-by-writ
+  "The distinct writ spec namespaces named by @covered-by-writ tags."
+  [spec-dir]
+  (tag-values spec-dir "covered-by-writ"))
+
+(defn covered-by-test
+  "The distinct test vars named by @covered-by-test tags (ns/var symbols)."
+  [spec-dir]
+  (tag-values spec-dir "covered-by-test"))
