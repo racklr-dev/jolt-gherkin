@@ -23,13 +23,13 @@
 (defn check!
   "Run triangulation, then writ laws (@covered-by-writ) and clojure.test vars
   (@covered-by-test) named by the .feature files under spec-dir. Returns
-  {:missing [...] :writ {ns report} :test {var summary}}; :missing non-empty
-  means a tag named something that does not resolve."
+  {:missing [...] :orphans [...] :writ {ns report} :test {var summary}}; a
+  non-empty :missing or :orphans means triangulation failed (nothing ran)."
   [spec-dir]
-  (let [tri (tri/check! spec-dir)]
-    (if-not (:ok tri)
-      (assoc tri :writ {} :test {})
-      {:missing []
+  (let [tr (tri/check! spec-dir)]
+    (if-not (:ok tr)
+      (assoc tr :writ {} :test {})
+      {:missing [] :orphans []
        :writ (w/check! spec-dir)
        :test (into {} (keep (fn [v] (when-let [tv (resolve-var v)]
                                       [v (test/test-vars [tv])])))
@@ -46,9 +46,11 @@
         r (check! (or dir "spec"))
         writ-ok? (every? (fn [[_ rep]] (:ok rep)) (:writ r))
         test-ok? (every? (fn [[_ s]] (zero? (+ (or (:fail s) 0) (or (:error s) 0)))) (:test r))]
-    (when (seq (:missing r))
+    (when (or (seq (:missing r)) (seq (:orphans r)))
       (doseq [{:keys [file line kind target]} (:missing r)]
         (println (str "missing " kind " " target " (" file ":" line ")")))
+      (doseq [v (:orphans r)]
+        (println (str "orphan test var " v " (no @covered-by-test tag)")))
       (System/exit 3))
     (doseq [[ns rep] (:writ r)]
       (println (str "writ " ns ": " (if (:ok rep) "OK" "FAIL")))

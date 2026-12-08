@@ -1,27 +1,29 @@
-;; jolt.gherkin.triangulate — the triangulation gate. Every @covered-by-test
-;; and @covered-by-writ tag must name a var (or ns) that resolves; a dangling
-;; tag is reported with file:line and the check fails with exit code 3
-;; (missing-var), so a pre-triangulated feature file fails loudly instead of
-;; its tags being silently skipped by check!.
+;; jolt.gherkin.triangulate — the triangulation gate. Bidirectional: every
+;; @covered-by-test / @covered-by-writ tag must name a var (or ns) that resolves
+;; (a dangling tag fails), AND every deftest var in a tagged namespace must be
+;; tagged (an orphan var fails). Both are reported with file:line (missing) or
+;; ns/var (orphan) and fail with exit code 3.
 ;;
-;; This namespace is dependency-light (clojure.test only for resolve), so it
-;; can run as its own -m (jolt.gherkin.triangulate) ahead of the heavier
-;; writ + test execution, exactly the "check triangulation first" workflow
-;; the runner.edn contract describes.
+;; A @helper feature file is exempt from coverage: its tags are not required to
+;; resolve and it contributes no orphan requirement (it is still parsed; a parse
+;; error still fails — see faraday_bdd.feature).
+;;
+;; module-must-match-dir is OPT-IN (opt-in via check!'s :module-match? true): it
+;; reports a tag whose namespace module (the segment after jolt./faraday.)
+;; disagrees with the feature file's first directory under spec-dir. It is off
+;; by default because a consumer whose naming differs (or whose files are still
+;; flat) would fail spuriously — flip it on after the flat->module migration.
 (ns jolt.gherkin.triangulate
   (:require [clojure.string :as str]
-            [clojure.java.io :as io]))
+            [clojure.java.io :as io]
+            [jolt.gherkin :as g]))
 
-;; The two coverage-tag kinds whose targets this check resolves. (The
-;; @covered-by <ns/fn> "impl" tag is the third leg; it is checked by the same
-;; resolve here, but is opt-in via :kinds in runner.edn because requiring impl
-;; namespaces is heavier and not every consumer wants it on this gate.)
 (def kinds
   ["covered-by-test" "covered-by-writ"])
 
 (defn resolve-target
   "Resolve a tag's target: a clojure.test var (covered-by-test) or a namespace
-  (covered-by-writ). Returns the var/ns, or nil when it does not exist (and the
+  (covered-by-writ). Returns the var/ns, or nil when it does not exist (the
   require itself does not throw)."
   [kind target]
   (try
@@ -62,27 +64,115 @@
               {:file path :line (inc i) :kind kind :target target})))))
     (str/split-lines (slurp path))))
 
+(defn helper?
+  "A feature whose feature-level tags include @helper."
+  [feature]
+  (boolean (some #(= "helper" %) (:tags feature))))
+
 (defn missing
-  "The tags whose target does not resolve, each {:file :line :kind :target}."
+  "The tags whose target does not resolve, each {:file :line :kind :target}.
+  @helper features are exempt (their tags are not checked)."
   [spec-dir]
   (->> (feature-files spec-dir)
-       (mapcat tag-lines)
+       (mapcat
+         (fn [path]
+           (let [f (jolt.gherkin/parse-feature path)]
+             (when-not (helper? f) (tag-lines path)))))
        (remove (fn [{:keys [kind target]}] (resolve-target kind target)))))
 
-(defn check!
-  "Triangulation check over spec-dir. Returns {:missing [...] :ok bool}; :missing
-  entries carry :file :line :kind :target for a dangling tag."
-  [spec-dir]
-  (let [m (missing spec-dir)]
-    {:missing m :ok (empty? m)}))
+;; ---- bidirectional: orphan vars ---------------------------------------------
+(defn test-vars-in
+  "The deftest var names (ns/var) in namespace ns-sym, or nil if it is absent.
+  A deftest var carries :test in its metadata."
+  [ns-sym]
+  (when-let [n (find-ns ns-sym)]
+    (->> (ns-publics n)
+         (keep (fn [[s v]]
+                 (when (and (:test (meta v)) (fn? @v))
+                   (str ns-sym "/" s)))))))
 
-(defn -main [& [dir]]
-  (let [{:keys [missing ok]} (check! (or dir "spec"))]
+(defn tagged-test-namespaces
+  "The distinct namespaces named by @covered-by-test tags under spec-dir
+  (non-helper features)."
+  [spec-dir]
+  (->> (feature-files spec-dir)
+       (mapcat (fn [path] (when-not (helper? (jolt.gherkin/parse-feature path))
+                            (tag-lines path))))
+       (filter #(= "covered-by-test" (:kind %)))
+       (map (comp namespace symbol :target))
+       distinct))
+
+(defn orphan-vars
+  "Deftest vars in a tagged namespace that no @covered-by-test tag names. Each
+  entry is the string ns/var."
+  [spec-dir]
+  (let [tagged (->> (feature-files spec-dir)
+                    (mapcat (fn [path] (when-not (helper? (jolt.gherkin/parse-feature path))
+                                         (tag-lines path))))
+                    (filter #(= "covered-by-test" (:kind %)))
+                    (map :target)
+                    set)]
+    (->> (tagged-test-namespaces spec-dir)
+         (keep #(test-vars-in (symbol %)))
+         (apply concat)
+         (remove tagged)
+         (sort))))
+
+;; ---- opt-in: module-must-match-dir ------------------------------------------
+(defn module-of-ns
+  "The module segment of a tag namespace: the segment after jolt./faraday.
+  e.g. faraday.core.cedar-test -> core. nil when there is no such prefix."
+  [ns-str]
+  (let [seg (str/split ns-str #"\.")]
+    (when (>= (count seg) 2)
+      (when (contains? #{"faraday" "jolt"} (first seg))
+        (second seg)))))
+
+(defn module-of-file
+  "The first directory under spec-dir for a feature file, or nil when the file
+  sits directly under spec-dir (no module subdirectory)."
+  [file spec-dir]
+  (let [rel (str/replace-first file (re-pattern (str "^" (java.util.regex.Pattern/quote spec-dir) "/?")) "")]
+    (let [seg (str/split rel #"/")]
+      (when (> (count seg) 1) (first seg)))))
+
+(defn module-mismatches
+  "[{:file :target :expected :got}] for tags whose namespace module disagrees
+  with the file's directory module. Only files in a module subdirectory and
+  tags with a module prefix are compared."
+  [spec-dir]
+  (for [path (feature-files spec-dir)
+        {:keys [file line kind target]} (tag-lines path)
+        :let [got (module-of-ns target)
+              expected (module-of-file path spec-dir)]
+        :when (and got expected (not= got expected))]
+    {:file file :line line :target target :expected expected :got got}))
+
+(defn check!
+  "Triangulation over spec-dir. Returns {:missing [...] :orphans [...]
+  :mismatches [...] :ok bool}. :missing entries carry :file :line :kind :target;
+  :orphans are ns/var strings; :mismatches (only when module-match? is true)
+  carry :file :line :target :expected :got."
+  [spec-dir & {:keys [module-match?] :or {module-match? false}}]
+  (let [m (missing spec-dir)
+        o (orphan-vars spec-dir)
+        mm (when module-match? (module-mismatches spec-dir))]
+    {:missing m :orphans o :mismatches (or mm [])
+     :ok (and (empty? m) (empty? o) (empty? mm))}))
+
+(defn -main [& args]
+  (let [[dir] (remove #(str/starts-with? % "--") args)
+        module-match? (some #(= % "--module-match") args)
+        {:keys [missing orphans mismatches ok]} (check! (or dir "spec") :module-match? module-match?)]
     (if ok
       (println "triangulate: OK")
       (do
         (doseq [{:keys [file line kind target]} missing]
           (println (str "missing " kind " " target " (" file ":" line ")")))
-        (println (str "triangulate: " (count missing) " missing var(s)"))))
+        (doseq [v orphans]
+          (println (str "orphan test var " v " (no @covered-by-test tag)")))
+        (doseq [{:keys [file line target expected got]} mismatches]
+          (println (str "module mismatch " target " (" file ":" line ") tag module " got
+                        " != dir " expected)))))
     (when-not ok (System/exit 3))
     nil))
