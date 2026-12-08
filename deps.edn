@@ -2,4 +2,5 @@
  :paths ["src"]
  :deps {jolt-lang/writ {:local/root "../writ"}}
  :aliases {:test  {:extra-paths ["test"] :main-opts ["-m" "jolt.gherkin.dogfood"]}
-           :check {:extra-paths ["test"] :main-opts ["-m" "jolt.gherkin.check"]}}}
+           :check {:extra-paths ["test"] :main-opts ["-m" "jolt.gherkin.check"]}
+           :triangulate {:extra-paths ["test"] :main-opts ["-m" "jolt.gherkin.triangulate"]}}}

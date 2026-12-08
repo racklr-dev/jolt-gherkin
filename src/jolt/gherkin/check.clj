@@ -2,9 +2,14 @@
 ;; (@covered-by-writ) and clojure.test vars (@covered-by-test). The one command
 ;; that answers "does every scenario still hold?". Optional; requires writ + the
 ;; test namespaces, so it sits behind the :check alias (which adds test/).
+;;
+;; Triangulation runs FIRST: a tag naming a non-existent var/ns fails the check
+;; with exit code 3 (missing-var) before any writ law or test runs, so a
+;; pre-triangulated file can never go green by its tags being silently skipped.
 (ns jolt.gherkin.check
   (:require [jolt.gherkin :as g]
             [jolt.gherkin.writ :as w]
+            [jolt.gherkin.triangulate :as tri]
             [clojure.test :as test]))
 
 (defn- resolve-var [v]
@@ -16,19 +21,35 @@
       (ns-resolve ns-sym var-sym))))
 
 (defn check!
-  "Run writ laws (@covered-by-writ) and clojure.test vars (@covered-by-test)
-  named by the .feature files under spec-dir. Returns {:writ {ns report} :test
-  {var summary}}."
+  "Run triangulation, then writ laws (@covered-by-writ) and clojure.test vars
+  (@covered-by-test) named by the .feature files under spec-dir. Returns
+  {:missing [...] :writ {ns report} :test {var summary}}; :missing non-empty
+  means a tag named something that does not resolve."
   [spec-dir]
-  {:writ (w/check! spec-dir)
-   :test (into {} (keep (fn [v] (when-let [tv (resolve-var v)]
-                                  [v (test/test-vars [tv])])))
-               (g/covered-by-test spec-dir))})
+  (let [tri (tri/check! spec-dir)]
+    (if-not (:ok tri)
+      (assoc tri :writ {} :test {})
+      {:missing []
+       :writ (w/check! spec-dir)
+       :test (into {} (keep (fn [v] (when-let [tv (resolve-var v)]
+                                      [v (test/test-vars [tv])])))
+                   (g/covered-by-test spec-dir))})))
 
-(defn -main [& [dir]]
-  (let [r (check! (or dir "spec"))
+(defn -main [& args]
+  (let [[dir] (remove #(str/starts-with? % "--") args)
+        _ (when (some #(= % "--check-triangulation") args)
+            (let [{:keys [missing ok]} (tri/check! (or dir "spec"))]
+              (when-not ok
+                (doseq [{:keys [file line kind target]} missing]
+                  (println (str "missing " kind " " target " (" file ":" line ")")))
+                (System/exit 3))))
+        r (check! (or dir "spec"))
         writ-ok? (every? (fn [[_ rep]] (:ok rep)) (:writ r))
         test-ok? (every? (fn [[_ s]] (zero? (+ (or (:fail s) 0) (or (:error s) 0)))) (:test r))]
+    (when (seq (:missing r))
+      (doseq [{:keys [file line kind target]} (:missing r)]
+        (println (str "missing " kind " " target " (" file ":" line ")")))
+      (System/exit 3))
     (doseq [[ns rep] (:writ r)]
       (println (str "writ " ns ": " (if (:ok rep) "OK" "FAIL")))
       (when-not (:ok rep) (println (:message rep))))
