@@ -138,6 +138,10 @@
   [spec-dir tag]
   (->> (file-seq (io/file spec-dir))
        (filter #(str/ends-with? (.getName ^java.io.File %) ".feature"))
+       ;; a @helper feature is exempt from coverage: its tags name nothing that
+       ;; must resolve (same rule triangulate applies), so check! does not try
+       ;; to require a namespace a helper references spec-first.
+       (remove (fn [f] (some #(= "helper" %) (:tags (parse-feature (.getPath ^java.io.File f))))))
        (mapcat (fn [f] (let [p (parse-feature (.getPath ^java.io.File f))]
                          (concat (:tags p) (mapcat :tags (:scenarios p))))))
        (filter #(str/starts-with? % (str tag " ")))
