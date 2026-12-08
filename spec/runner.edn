@@ -1,0 +1,16 @@
+;; jolt-gherkin runner contract — the config a BDD tree reads, and the
+;; exit-code vocabulary an agent (or CI) branches on. This is the SCHEMA the
+;; runner implements; the four meta/*.feature files are the behavior spec that
+;; proves it. A consumer (faraday) supplies this file in its own spec/ and
+;; jolt-gherkin reads it.
+{:scan-root "spec"
+ :recursive? true
+ :helper-tag :helper
+ :path-resolution :caller-relative
+ :modules {:meta    {:run-by-default? true :coverage? false}
+           :default {:run-by-default? true :coverage? true}}
+ :triangulation {:mode :bidirectional
+                 :kinds #{:writ :test :impl}
+                 :module-must-match-dir? true}
+ :exit-codes {:green 0 :test-fail 1 :parse-error 2
+              :missing-var 3 :missing-step-def 4 :config-error 5}}
