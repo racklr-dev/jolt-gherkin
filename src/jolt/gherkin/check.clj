@@ -10,6 +10,7 @@
   (:require [jolt.gherkin :as g]
             [jolt.gherkin.writ :as w]
             [jolt.gherkin.triangulate :as tri]
+            [clojure.string :as str]
             [clojure.test :as test]))
 
 (defn- resolve-var [v]
