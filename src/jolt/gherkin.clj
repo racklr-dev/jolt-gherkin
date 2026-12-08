@@ -44,11 +44,11 @@
     {:kw (keyword (str/lower-case kw)) :text (str kw " " text)}))
 
 (defn parse-feature [path]
-  (let [lines (str/split-lines (slurp path))]
+  (let [lines (map-indexed (fn [i s] [(inc i) s]) (str/split-lines (slurp path)))]
     (loop [ls lines feature nil ftags [] background [] scenarios [] tags [] cur nil]
       (if (empty? ls)
         {:file path :feature feature :tags ftags :background background :scenarios scenarios}
-        (let [l (first ls)
+        (let [[n l] (first ls)
               tl (str/triml l)]
           (cond
             ;; tags: allow leading whitespace
@@ -63,12 +63,12 @@
 
             (str/starts-with? tl "Scenario Outline:")
             (recur (rest ls) feature ftags background
-                   (conj scenarios {:name (str/trim (subs tl 17)) :tags tags :steps [] :examples []})
+                   (conj scenarios {:name (str/trim (subs tl 17)) :line n :tags tags :steps [] :examples []})
                    [] (count scenarios))
 
             (str/starts-with? tl "Scenario:")
             (recur (rest ls) feature ftags background
-                   (conj scenarios {:name (str/trim (subs tl 9)) :tags tags :steps [] :examples []})
+                   (conj scenarios {:name (str/trim (subs tl 9)) :line n :tags tags :steps [] :examples []})
                    [] (count scenarios))
 
             ;; table row (Examples data for the current scenario)
@@ -78,7 +78,7 @@
                    tags cur)
 
             (step? l)
-            (let [s (step->map l)]
+            (let [s (assoc (step->map l) :line n)]
               (if (= cur :background)
                 (recur (rest ls) feature ftags (conj background s) scenarios tags cur)
                 (recur (rest ls) feature ftags background
@@ -87,7 +87,7 @@
             :else (recur (rest ls) feature ftags background scenarios tags cur)))))))
 
 ;; ---- running ----
-(defn- run-step [step-defs text]
+(defn run-step [step-defs text]
   (let [m (some (fn [[pat f]] (when-let [m (re-matches pat text)] [m f])) step-defs)]
     (cond
       (nil? m) {:status :undefined :text text}
