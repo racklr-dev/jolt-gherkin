@@ -1,4 +1,4 @@
-{:jolt/min-version "0.8.32"
+{:jolt/min-version "0.8.34"
  :paths ["src"]
  :deps {jolt-lang/writ {:local/root "../writ"}}
  :aliases {:test  {:extra-paths ["test"] :main-opts ["-m" "jolt.gherkin.dogfood"]}
