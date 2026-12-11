@@ -1,6 +1,6 @@
-;; jolt.gherkin.runner — the CLI runner with the exit-code contract and the
+;; tbd.runner — the CLI runner with the exit-code contract and the
 ;; selection/diagnostic modes the runner.edn + meta/*.feature files specify.
-;; Thin over jolt.gherkin's parse/run primitives; distinct from g/run! (which
+;; Thin over tbd's parse/run primitives; distinct from g/run! (which
 ;; faraday.bdd.run keeps and prints a flat report).
 ;;
 ;; run! takes STEP-DEFS (the consumer's [regex fn] vector — faraday.bdd.steps or
@@ -10,11 +10,11 @@
 ;;
 ;; -main is the ONE step-def-free entry: --check-triangulation only, exit 3.
 ;; Exit codes: 0 green, 1 scenario fail, 3 missing var, 4 missing step def.
-(ns jolt.gherkin.runner
+(ns tbd.runner
   (:require [clojure.string :as str]
             [clojure.java.io :as io]
-            [jolt.gherkin :as g]
-            [jolt.gherkin.triangulate :as tri]))
+            [tbd :as g]
+            [tbd.triangulate :as tri]))
 
 (defn feature-files
   "The .feature files under spec-dir, or under target when it is a dir or file."

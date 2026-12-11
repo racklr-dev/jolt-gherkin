@@ -1,4 +1,4 @@
-;; jolt.gherkin.check — run everything the .feature files name: writ laws
+;; tbd.check — run everything the .feature files name: writ laws
 ;; (@covered-by-writ) and clojure.test vars (@covered-by-test). The one command
 ;; that answers "does every scenario still hold?". Optional; requires writ + the
 ;; test namespaces, so it sits behind the :check alias (which adds test/).
@@ -6,10 +6,10 @@
 ;; Triangulation runs FIRST: a tag naming a non-existent var/ns fails the check
 ;; with exit code 3 (missing-var) before any writ law or test runs, so a
 ;; pre-triangulated file can never go green by its tags being silently skipped.
-(ns jolt.gherkin.check
-  (:require [jolt.gherkin :as g]
-            [jolt.gherkin.writ :as w]
-            [jolt.gherkin.triangulate :as tri]
+(ns tbd.check
+  (:require [tbd :as g]
+            [tbd.writ :as w]
+            [tbd.triangulate :as tri]
             [clojure.string :as str]
             [clojure.test :as test]))
 

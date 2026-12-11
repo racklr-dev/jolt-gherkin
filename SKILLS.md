@@ -1,14 +1,14 @@
-# jolt-gherkin skills
+# TBD skills
 
-How to write Gherkin BDD specs and wire their pure functions to writ.
+How to write TBD specs - Gherkin scenarios triangulated against writ laws.
 
 ## Install
 
 Add to deps.edn:
 
 ```clojure
-jolt-lang/jolt-gherkin {:git/url "https://github.com/racklr-dev/jolt-gherkin"
-                        :git/sha "..."}
+jolt-lang/tbd {:git/url "https://github.com/racklr-dev/tbd"
+              :git/sha "..."}
 ```
 
 ## Write a spec
@@ -16,9 +16,9 @@ jolt-lang/jolt-gherkin {:git/url "https://github.com/racklr-dev/jolt-gherkin"
 A .feature file holds scenarios. Tags give traceability:
 
 ```gherkin
-@covered-by jolt.gherkin.pure/subst
-@covered-by-test jolt.gherkin-test/subst-replaces
-@covered-by-writ jolt.gherkin-spec
+@covered-by tbd.pure/subst
+@covered-by-test tbd-test/subst-replaces
+@covered-by-writ tbd-spec
 Scenario Outline: example substitution
   Given I weave <n> warps
   Then the substituted value is <n>
@@ -59,7 +59,7 @@ namespace writ can check, and state laws over generated inputs:
 Then run the writ checks your scenarios name:
 
 ```clojure
-(jolt.gherkin.writ/check! "spec")
+(tbd.writ/check! "spec")
 ```
 
 ## Good use cases

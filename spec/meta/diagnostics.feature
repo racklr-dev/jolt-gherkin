@@ -5,7 +5,7 @@ Feature: Failures tell the agent what to do next
   Machine-readable output is available so an agent can branch on exit
   codes without parsing prose.
 
-  @covered-by-test jolt.gherkin-test/missing-step-def-names-the-step
+  @covered-by-test tbd-test/missing-step-def-names-the-step
   Scenario: An undefined step names the step text and the file to edit
     Given a feature using a step "the flux capacitor is charged"
     And no step definition matches that step
@@ -15,7 +15,7 @@ Feature: Failures tell the agent what to do next
     And the message names the step-def file where it belongs
     And the message includes the feature file and line
 
-  @covered-by-test jolt.gherkin-test/assertion-failure-names-scenario-and-line
+  @covered-by-test tbd-test/assertion-failure-names-scenario-and-line
   Scenario: A failed assertion names the scenario and line
     Given a feature whose step "the ledger has 3 entries" fails
     When the runner runs the feature
@@ -23,7 +23,7 @@ Feature: Failures tell the agent what to do next
     And the message names the scenario
     And the message includes the feature file and line of the failing step
 
-  @covered-by-test jolt.gherkin-test/json-output-is-machine-readable
+  @covered-by-test tbd-test/json-output-is-machine-readable
   Scenario: JSON output lists every failure with file, line, and kind
     Given a spec tree with one missing-var and one failing scenario
     When the runner runs with "--json"

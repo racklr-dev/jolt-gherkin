@@ -1,8 +1,8 @@
-;; jolt.gherkin.dogfood — the self-test. The Gherkin runner runs its own spec
-;; (spec/gherkin.feature), exercising a passing step, a pending stub, and
+;; tbd.dogfood — the self-test. The Gherkin runner runs its own spec
+;; (spec/tbd.feature), exercising a passing step, a pending stub, and
 ;; Scenario Outline example substitution. Run: jolt -M:test (or `make spec`).
-(ns jolt.gherkin.dogfood
-  (:require [jolt.gherkin :as g]))
+(ns tbd.dogfood
+  (:require [tbd :as g]))
 
 (def ^:private seen (atom nil))
 

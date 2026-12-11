@@ -1,9 +1,9 @@
-;; jolt.gherkin-test — clojure.test examples that pin down jolt.gherkin.pure's
+;; tbd-test — clojure.test examples that pin down tbd.pure's
 ;; functions. These are the vars @covered-by-test tags point at: the concrete
 ;; example, where @covered-by-writ names the law that holds for every input.
-(ns jolt.gherkin-test
+(ns tbd-test
   (:require [clojure.test :refer [deftest is]]
-            [jolt.gherkin.pure :as pure]))
+            [tbd.pure :as pure]))
 
 (deftest subst-replaces
   (is (= "5" (pure/subst "<n>" {:n "5"})))

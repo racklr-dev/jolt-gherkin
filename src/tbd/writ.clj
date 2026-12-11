@@ -1,8 +1,8 @@
-;; jolt.gherkin.writ — run writ over the spec namespaces a .feature file names
+;; tbd.writ — run writ over the spec namespaces a .feature file names
 ;; with @covered-by-writ. Optional: this namespace requires writ, so it lives
-;; off the hot path (the core jolt.gherkin never loads it).
-(ns jolt.gherkin.writ
-  (:require [jolt.gherkin :as g]
+;; off the hot path (the core tbd never loads it).
+(ns tbd.writ
+  (:require [tbd :as g]
             [writ.spec :as spec]))
 
 (defn check!

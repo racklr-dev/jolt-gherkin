@@ -1,8 +1,8 @@
-;; jolt-gherkin runner contract — the config a BDD tree reads, and the
+;; tbd runner contract — the config a BDD tree reads, and the
 ;; exit-code vocabulary an agent (or CI) branches on. This is the SCHEMA the
 ;; runner implements; the four meta/*.feature files are the behavior spec that
 ;; proves it. A consumer (faraday) supplies this file in its own spec/ and
-;; jolt-gherkin reads it.
+;; tbd reads it.
 {:scan-root "spec"
  :recursive? true
  :helper-tag :helper

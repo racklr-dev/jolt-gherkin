@@ -1,4 +1,4 @@
-;; jolt.gherkin.triangulate — the triangulation gate. Bidirectional: every
+;; tbd.triangulate — the triangulation gate. Bidirectional: every
 ;; @covered-by-test / @covered-by-writ tag must name a var (or ns) that resolves
 ;; (a dangling tag fails), AND every deftest var in a tagged namespace must be
 ;; tagged (an orphan var fails). Both are reported with file:line (missing) or
@@ -13,10 +13,10 @@
 ;; disagrees with the feature file's first directory under spec-dir. It is off
 ;; by default because a consumer whose naming differs (or whose files are still
 ;; flat) would fail spuriously — flip it on after the flat->module migration.
-(ns jolt.gherkin.triangulate
+(ns tbd.triangulate
   (:require [clojure.string :as str]
             [clojure.java.io :as io]
-            [jolt.gherkin :as g]))
+            [tbd :as g]))
 
 (def kinds
   ["covered-by-test" "covered-by-writ"])
@@ -76,7 +76,7 @@
   (->> (feature-files spec-dir)
        (mapcat
          (fn [path]
-           (let [f (jolt.gherkin/parse-feature path)]
+           (let [f (tbd/parse-feature path)]
              (when-not (helper? f) (tag-lines path)))))
        (remove (fn [{:keys [kind target]}] (resolve-target kind target)))))
 
@@ -96,7 +96,7 @@
   (non-helper features)."
   [spec-dir]
   (->> (feature-files spec-dir)
-       (mapcat (fn [path] (when-not (helper? (jolt.gherkin/parse-feature path))
+       (mapcat (fn [path] (when-not (helper? (tbd/parse-feature path))
                             (tag-lines path))))
        (filter #(= "covered-by-test" (:kind %)))
        (map (comp namespace symbol :target))
@@ -107,7 +107,7 @@
   entry is the string ns/var."
   [spec-dir]
   (let [tagged (->> (feature-files spec-dir)
-                    (mapcat (fn [path] (when-not (helper? (jolt.gherkin/parse-feature path))
+                    (mapcat (fn [path] (when-not (helper? (tbd/parse-feature path))
                                          (tag-lines path))))
                     (filter #(= "covered-by-test" (:kind %)))
                     (map :target)
@@ -120,12 +120,13 @@
 
 ;; ---- opt-in: module-must-match-dir ------------------------------------------
 (defn module-of-ns
-  "The module segment of a tag namespace: the segment after jolt./faraday.
-  e.g. faraday.core.cedar-test -> core. nil when there is no such prefix."
+  "The module segment of a tag namespace: the segment after the project prefix
+  (tbd./faraday./jolt.). e.g. faraday.core.cedar-test -> core. nil when there is
+  no such prefix."
   [ns-str]
   (let [seg (str/split ns-str #"\.")]
     (when (>= (count seg) 2)
-      (when (contains? #{"faraday" "jolt"} (first seg))
+      (when (contains? #{"tbd" "faraday" "jolt"} (first seg))
         (second seg)))))
 
 (defn module-of-file

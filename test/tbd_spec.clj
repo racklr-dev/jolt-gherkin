@@ -1,18 +1,20 @@
-;; jolt.gherkin-spec — the writ spec. States what the pure functions mean and
+;; tbd-spec — the writ spec. States what the pure functions mean and
 ;; lets writ test the laws over generated inputs.
-(ns jolt.gherkin-spec
-  (:require [writ.spec :refer [spec ann law graph]]))
+(ns tbd-spec
+  (:require [writ.spec :refer [spec ann law graph refine]]))
 
-(spec jolt.gherkin.pure {:require :tested})
+(spec tbd.pure {:require :tested})
 
 (ann subst          [String (Map Keyword String) -> String])
-(ann table-row      [String -> (Vec String)])
-(ann examples->rows [(Vec (Vec String)) -> (Vec (Map Keyword String))])
+(ann table-row [Line -> Cells])
+(ann examples->rows [Table -> Bindings])
 
-(graph gherkin
-  {:states {:line String, :cells (Vec String), :table (Vec (Vec String)), :bindings (Vec (Map Keyword String))}
-   :edges  {:line  {[table-row] #{:cells}}
-            :table {[examples->rows] #{:bindings}}}})
+(refine Bindings (Vec (Map Keyword String)))
+(refine Cells (Vec String))
+(refine Line String)
+(refine Table (Vec (Vec String)))
+
+(graph tbd {})
 
 ;; subst replaces every <k> placeholder with the binding's value, for an
 ;; identifier k (a Nat here; arbitrary strings don't round-trip through keyword)

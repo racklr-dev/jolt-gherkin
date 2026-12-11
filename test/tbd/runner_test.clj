@@ -1,10 +1,10 @@
-;; jolt.gherkin.runner-test — pin the runner's exit-code contract and selection:
+;; tbd.runner-test — pin the runner's exit-code contract and selection:
 ;; an undefined step exits 4, a failing step exits 1, a green run exits 0,
 ;; pending is not a failure, and per-file/per-dir selection runs only that set.
-(ns jolt.gherkin.runner-test
+(ns tbd.runner-test
   (:require [clojure.test :refer [deftest is]]
-            [jolt.gherkin.runner :as runner]
-            [jolt.gherkin :as g]
+            [tbd.runner :as runner]
+            [tbd :as g]
             [clojure.java.io :as io]))
 
 (defn- write! [dir rel content]
@@ -53,5 +53,5 @@
     (let [r (runner/run! [[#"^Given ok$" (fn [] true)]] dir nil)]
       (is (= 4 (:exit r))))))
 
-(let [s (clojure.test/run-tests 'jolt.gherkin.runner-test)]
+(let [s (clojure.test/run-tests 'tbd.runner-test)]
   (when-not (zero? (+ (:fail s) (:error s))) (System/exit 1)))

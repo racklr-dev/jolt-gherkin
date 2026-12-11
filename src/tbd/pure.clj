@@ -1,7 +1,7 @@
-(ns jolt.gherkin.pure
-  "The pure functions of jolt.gherkin: table-row, examples->rows and subst.
+(ns tbd.pure
+  "The pure functions of tbd: table-row, examples->rows and subst.
   Kept in their own namespace because writ checks pure code only; the parent
-  jolt.gherkin does IO and throws, which writ rejects."
+  tbd does IO and throws, which writ rejects."
   (:require [clojure.string :as str]))
 
 (defn table-row [l]

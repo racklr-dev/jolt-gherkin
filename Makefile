@@ -2,7 +2,7 @@ JOLT ?= /home/jm/.local/bin/jolt
 
 .PHONY: spec check
 
-# Run jolt-gherkin against its own spec (the self-test).
+# Run tbd against its own spec (the self-test).
 spec:
 	$(JOLT) -M:test
 

@@ -1,4 +1,30 @@
-# jolt-gherkin
+# TBD — triangulated behaviours development
+
+Four disciplines, triangulated against one behaviour graph, so that no claim
+about the code rests on a single kind of evidence. The package was renamed
+from jolt-gherkin to tbd: the repo is racklr-dev/tbd and every namespace is
+tbd.*.
+
+| Approach | What it is | The question it answers |
+|---|---|---|
+| **TDD** | a failing test first, then the code that passes it | did I build it |
+| **BDD** | scenarios in the domain's own words, walked by examples | does it do what we agreed |
+| **PBT** | laws ranged over generated inputs, not samples | does it hold beyond the inputs I thought of |
+| **Formal verification** | proof over every input, rechecked by a kernel | could it be wrong at all |
+| **TBD** | all four against one graph | does the code refine the behaviour I specified |
+
+Each discipline misses what the others catch. A test passes while the behaviour
+is wrong. A scenario reads well and covers one input. A law holds on a thousand
+samples and fails on the thousand-and-first. A proof can be right and about the
+wrong thing. Triangulated, they cover each other's blind spots, and a claim all
+four agree on is worth more than any one of them.
+
+The last row is the one that needs the others. A behaviour graph says what the
+program does; TDD, BDD and PBT each test a slice of it; the proof says it holds
+for every input, not the ones a test happened to try. writ checks the graph
+against the code by both routes, and a scenario names which slice it covers.
+
+## The runner
 
 A Gherkin BDD runner for jolt. It reads `.feature` files and runs each step
 against Clojure step definitions, then prints a pass / pending / fail report.
@@ -8,14 +34,14 @@ against Clojure step definitions, then prints a pass / pending / fail report.
 Add to `deps.edn`:
 
 ```clojure
-jolt-lang/jolt-gherkin {:git/url "https://github.com/racklr-dev/jolt-gherkin"
-                        :git/sha "..."}
+jolt-lang/tbd {:git/url "https://github.com/racklr-dev/tbd"
+              :git/sha "..."}
 ```
 
 ## Usage
 
 ```clojure
-(require '[jolt.gherkin :as g])
+(require '[tbd :as g])
 
 (def step-defs
   [[#"^I have (\\d+) warps$" (fn [n] (parse-long n))]
@@ -38,13 +64,22 @@ groups, as strings.
 All three together (`@covered-by`, `@covered-by-test`, `@covered-by-writ`) is
 triangulated coverage.
 
+The tags are the disciplines, and `@stub` is the state TBD adds:
+
+| Tag | What it names | Discipline |
+|---|---|---|
+| `@covered-by <ns/fn>` | the implementation | TDD |
+| `@covered-by-test <ns/var>` | the concrete example | BDD |
+| `@covered-by-writ <spec-ns>` | the law over every input | formal verification |
+| `@stub <phase>` | a scenario whose code is not written yet | TBD: checked before the code exists |
+
 ## Self-test
 
 ```sh
 jolt -M:test
 ```
 
-This runs jolt-gherkin against `spec/gherkin.feature`.
+This runs TBD against `spec/tbd.feature`.
 
 ## Verification
 
@@ -55,8 +90,8 @@ laws over generated inputs:
 jolt -M:check
 ```
 
-The spec lives in `test/jolt/gherkin_spec.clj`. A scenario can name that spec
-with `@covered-by-writ`, and `(jolt.gherkin.writ/check! "spec")` runs writ over
+The spec lives in `test/tbd_spec.clj`. A scenario can name that spec
+with `@covered-by-writ`, and `(tbd.writ/check! "spec")` runs writ over
 every spec a scenario names.
 
 ## License

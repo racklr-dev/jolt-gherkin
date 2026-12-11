@@ -1,8 +1,8 @@
-;; jolt.gherkin — a dependency-free Gherkin BDD runner for jolt (Clojure on Chez
+;; tbd — a dependency-free Gherkin BDD runner for jolt (Clojure on Chez
 ;; Scheme). It reads .feature files and runs each step against a vector of
 ;; [regex fn] step definitions.
 ;;
-;;   (require '[jolt.gherkin :as g])
+;;   (require '[tbd :as g])
 ;;   (g/run! step-defs "spec")
 ;;
 ;; Supported Gherkin: Feature, Background, Scenario, Scenario Outline + Examples
@@ -12,11 +12,11 @@
 ;; Step-def conventions: a step fn returns truthy (pass), throws (g/pending! msg)
 ;; to mark a TDD stub (pending), or throws otherwise (fail). The fn's args are
 ;; the regex capture groups (strings), after <param> substitution.
-(ns jolt.gherkin
+(ns tbd
   (:refer-clojure :exclude [run!])
   (:require [clojure.string :as str]
             [clojure.java.io :as io]
-            [jolt.gherkin.pure :as pure]))
+            [tbd.pure :as pure]))
 
 ;; ---- the step-def conventions ----
 (defn pending!
@@ -31,7 +31,7 @@
   true)
 
 ;; ---- table rows (Examples) ----
-;; table + param handling live in jolt.gherkin.pure so writ (which checks pure
+;; table + param handling live in tbd.pure so writ (which checks pure
 ;; code only) can verify them; these re-export them under the same names.
 (def table-row pure/table-row)
 (def examples->rows pure/examples->rows)
