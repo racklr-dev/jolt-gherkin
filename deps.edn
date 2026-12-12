@@ -1,6 +1,12 @@
 {:jolt/min-version "0.8.34"
  :paths ["src"]
- :deps {jolt-lang/writ {:local/root "../writ"}}
+ ;; writ by sha, not {:local/root "../writ"}: tbd is consumed by faraday/harness
+ ;; and jolt-microvm as a sha-pinned dep, and a relative local/root resolves
+ ;; inside the git cache (…/<sha>/../writ) where the sibling directory is not
+ ;; there, so the dep silently never resolves for whoever pins tbd. Same coord
+ ;; and sha as the other consumers, so --bump-deps moves it with the rest.
+ :deps {jlt-commons/writ {:git/url "https://github.com/jlt-commons/writ"
+                          :git/sha "c3f5a6328504288e2282cda76ccdb652a0b7644c"}}
  :aliases {:test  {:extra-paths ["test"] :main-opts ["-m" "tbd.dogfood"]}
            :check {:extra-paths ["test"] :main-opts ["-m" "tbd.check"]}
            :triangulate {:extra-paths ["test"] :main-opts ["-m" "tbd.triangulate"]}}}
