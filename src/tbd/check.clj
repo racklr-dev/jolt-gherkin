@@ -32,8 +32,12 @@
       (assoc tr :writ {} :test {})
       {:missing [] :orphans []
        :writ (w/check! spec-dir)
+       ;; run-test-var, not test-vars: jolt's test-vars is a doseq and returns
+       ;; nil, so a summary built from it reports "pass, 0 fail" for a test
+       ;; that failed and test-ok? below could never be false. run-test-var runs
+       ;; the var inside its fixtures and returns the counters as a summary map.
        :test (into {} (keep (fn [v] (when-let [tv (resolve-var v)]
-                                      [v (test/test-vars [tv])])))
+                                      [v (test/run-test-var tv)])))
                    (g/covered-by-test spec-dir))})))
 
 (defn -main [& args]
@@ -46,7 +50,9 @@
                 (System/exit 3))))
         r (check! (or dir "spec"))
         writ-ok? (every? (fn [[_ rep]] (:ok rep)) (:writ r))
-        test-ok? (every? (fn [[_ s]] (zero? (+ (or (:fail s) 0) (or (:error s) 0)))) (:test r))]
+        ;; Fail closed: a var with no summary is not a pass. A nil summary is
+        ;; exactly what jolt's test-vars produced here before this fix.
+        test-ok? (every? (fn [[_ s]] (and s (zero? (+ (or (:fail s) 0) (or (:error s) 0))))) (:test r))]
     (when (or (seq (:missing r)) (seq (:orphans r)))
       (doseq [{:keys [file line kind target]} (:missing r)]
         (println (str "missing " kind " " target " (" file ":" line ")")))
@@ -56,7 +62,10 @@
     (doseq [[ns rep] (:writ r)]
       (println (str "writ " ns ": " (if (:ok rep) "OK" "FAIL")))
       (when-not (:ok rep) (println (:message rep))))
-    (doseq [[v s] (:test r)] (println (str "test " v ": " (:pass s) " pass, " (+ (or (:fail s) 0) (or (:error s) 0)) " fail")))
+    (doseq [[v s] (:test r)]
+      (println (str "test " v ": " (or (:pass s) "?") " pass, "
+                    (+ (or (:fail s) 0) (or (:error s) 0)) " fail"
+                    (when-not s " — no summary, the gate could not measure it"))))
     (println (str "check: " (if (and writ-ok? test-ok?) "OK" "FAIL")))
     (when-not (and writ-ok? test-ok?) (System/exit 1)))
   nil)
